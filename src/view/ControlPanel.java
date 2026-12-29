@@ -35,8 +35,24 @@ public class ControlPanel extends JPanel {
      * @param processingPanel the panel in which to show each processing result
      */
     public ControlPanel(final DepotController controller, final ProcessingPanel processingPanel) {
-        setLayout(new FlowLayout(FlowLayout.CENTER));
-        setBorder(BorderFactory.createTitledBorder("Controls"));
+        setLayout(new BorderLayout(16, 0));
+        UiTheme.applyCard(this);
+
+        JLabel title = new JLabel("Desk actions");
+        title.setFont(UiTheme.SECTION);
+        title.setForeground(UiTheme.INK);
+
+        JLabel hint = new JLabel("Serve the queue in order, then close the day.");
+        hint.setFont(UiTheme.SMALL);
+        hint.setForeground(UiTheme.MUTED);
+
+        JPanel labels = new JPanel();
+        labels.setOpaque(false);
+        labels.setLayout(new BoxLayout(labels, BoxLayout.Y_AXIS));
+        labels.add(title);
+        labels.add(Box.createVerticalStrut(3));
+        labels.add(hint);
+        add(labels, BorderLayout.WEST);
 
         processNextButton.addActionListener(new ActionListener() {
             @Override
@@ -53,20 +69,31 @@ public class ControlPanel extends JPanel {
                     controller.endDay("end_of_day_report.txt", "depot_log.txt");
                     JOptionPane.showMessageDialog(
                             ControlPanel.this,
-                            "End of day complete.\nReport: end_of_day_report.txt\nLog: depot_log.txt",
+                            "<html><body style='font-family:Segoe UI;width:280px'>"
+                                    + "<b>The day has been closed.</b><br><br>"
+                                    + "Report saved to end_of_day_report.txt<br>"
+                                    + "Log saved to depot_log.txt</body></html>",
                             "End Day",
                             JOptionPane.INFORMATION_MESSAGE);
                 } catch (Exception ex) {
                     JOptionPane.showMessageDialog(
                             ControlPanel.this,
-                            "Failed to end day: " + ex.getMessage(),
+                            "<html><body style='font-family:Segoe UI;width:280px'>"
+                                    + "<b>The day could not be closed.</b><br><br>"
+                                    + UiTheme.escape(ex.getMessage()) + "</body></html>",
                             "End Day Error",
                             JOptionPane.ERROR_MESSAGE);
                 }
             }
         });
 
-        add(processNextButton);
-        add(endDayButton);
+        UiTheme.stylePrimary(processNextButton);
+        UiTheme.styleSecondary(endDayButton);
+
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        buttons.setOpaque(false);
+        buttons.add(endDayButton);
+        buttons.add(processNextButton);
+        add(buttons, BorderLayout.EAST);
     }
 }
